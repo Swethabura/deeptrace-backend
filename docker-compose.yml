@@ -1,0 +1,16 @@
+services:
+  deeptrace_db:
+    image: postgres:16
+    container_name: deeptrace_db
+    restart: always
+    environment:
+      POSTGRES_USER: deeptrace
+      POSTGRES_PASSWORD: deeptrace_password
+      POSTGRES_DB: deeptrace_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - deeptrace_data:/var/lib/postgresql/data
+
+volumes:
+  deeptrace_data:
