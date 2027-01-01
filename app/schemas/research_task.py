@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.research_task import TaskStatus
 
@@ -32,7 +32,33 @@ class ResearchTaskResponse(BaseModel):
 
 class ResearchTaskTreeResponse(ResearchTaskResponse):
     subtasks: list["ResearchTaskTreeResponse"] = Field(default_factory=list)
-    
+
 
 class ResearchTaskStatusUpdate(BaseModel):
     status: TaskStatus
+
+
+class PlannedTask(BaseModel):
+    title: str = Field(min_length=5, max_length=300)
+    description: str = Field(min_length=10)
+    sequence_number: int = Field(ge=1)
+    subtasks: list["PlannedTask"] = Field(default_factory=list)
+
+
+class ResearchPlan(BaseModel):
+    tasks: list[PlannedTask] = Field(min_length=2)
+
+    @model_validator(mode="after")
+    def validate_sequence_numbers(self):
+        def check_tasks(tasks: list[PlannedTask]) -> None:
+            sequence_numbers = [task.sequence_number for task in tasks]
+
+            if len(sequence_numbers) != len(set(sequence_numbers)):
+                raise ValueError("Task sequence numbers must be unique among siblings")
+
+            for task in tasks:
+                check_tasks(task.subtasks)
+
+        check_tasks(self.tasks)
+
+        return self
