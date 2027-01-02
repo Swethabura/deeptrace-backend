@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.research_sessions import router as research_session_router
 from app.api.research_tasks import router as research_tasks_router
+from app.api.research_workflows import router as research_workflow_router
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.exception_handlers import app_error_handler, unexpected_error_handler
@@ -67,3 +68,4 @@ async def test_db(
     
 app.include_router(research_session_router)
 app.include_router(research_tasks_router)
+app.include_router(research_workflow_router)

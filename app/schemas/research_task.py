@@ -45,20 +45,33 @@ class PlannedTask(BaseModel):
     subtasks: list["PlannedTask"] = Field(default_factory=list)
 
 
+
 class ResearchPlan(BaseModel):
     tasks: list[PlannedTask] = Field(min_length=2)
 
     @model_validator(mode="after")
-    def validate_sequence_numbers(self):
-        def check_tasks(tasks: list[PlannedTask]) -> None:
+    def validate_research_plan(self):
+        def check_tasks(
+            tasks: list[PlannedTask],
+            require_subtasks: bool = False,
+        ) -> None:
             sequence_numbers = [task.sequence_number for task in tasks]
 
-            if len(sequence_numbers) != len(set(sequence_numbers)):
-                raise ValueError("Task sequence numbers must be unique among siblings")
+            if sorted(sequence_numbers) != list(range(1, len(tasks) + 1)):
+                raise ValueError(
+                    "Task sequence numbers must start at 1 "
+                    "and be consecutive among siblings"
+                )
+
+            if require_subtasks and not 2 <= len(tasks) <= 4:
+                raise ValueError(
+                    "Every top-level task must contain 2-4 subtasks"
+                )
 
             for task in tasks:
-                check_tasks(task.subtasks)
+                if task.subtasks:
+                    check_tasks(task.subtasks)
 
-        check_tasks(self.tasks)
+        check_tasks(self.tasks, require_subtasks=True)
 
         return self

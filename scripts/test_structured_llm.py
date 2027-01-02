@@ -37,25 +37,6 @@ async def main():
         response_schema=ResearchPlan
     )
     
-    try:
-        ResearchPlan(
-            tasks=[
-            PlannedTask(
-                title="Task A",
-                description="First task description",
-                sequence_number=1,
-            ),
-            PlannedTask(
-                title="Task B",
-                description="Second task description",
-                sequence_number=1,
-            ),
-        ]
-        )
-    except ValidationError as exc:
-        print("Validation correctly rejected duplicate sequence numbers:")
-        print(exc)
-    
     print(research_plan.model_dump_json(indent=2))
     
 

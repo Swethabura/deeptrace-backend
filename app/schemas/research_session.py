@@ -4,6 +4,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.research_session import ResearchStatus
+from app.schemas.research_task import ResearchTaskTreeResponse
 
 
 class ResearchSessionCreate(BaseModel):
@@ -23,3 +24,7 @@ class ResearchSessionResponse(BaseModel):
     
 class ResearchSessionStatusUpdate(BaseModel):
     status: ResearchStatus
+    
+    
+class ResearchWorkflowResponse(ResearchSessionResponse):
+    tasks: list[ResearchTaskTreeResponse] = Field(default_factory=list)
